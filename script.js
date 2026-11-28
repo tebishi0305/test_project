@@ -77,7 +77,11 @@ function renderMarkers(){
   Object.values(markers).forEach(m=>map.removeLayer(m));markers={};
   places.forEach(p=>{if(p.lat===""||p.lng===""||!Number.isFinite(Number(p.lat))||!Number.isFinite(Number(p.lng)))return;
     const m=L.marker([Number(p.lat),Number(p.lng)],{icon:icon(p.status==="訪問済み")}).addTo(map);
-    m.bindPopup(`<b>${safe(p.name)}</b><br>${safe(p.category)} ・ ${safe(p.status)}`);
+    const mins=Number(p.duration);
+    const durationText=p.duration!==""&&p.duration!=null&&Number.isFinite(mins)&&mins>=0?formatDuration(p.duration):"未登録";
+    const durationWidth=p.duration!==""&&p.duration!=null&&Number.isFinite(mins)&&mins>=0?Math.max(5,Math.min(100,(mins/240)*100)):0;
+    const costText=p.cost!==""&&p.cost!=null&&Number.isFinite(Number(p.cost))?`¥${Number(p.cost).toLocaleString()}`:"未登録";
+    m.bindPopup(`<div class="wish-popup"><strong class="wish-popup-title">${safe(p.name)}</strong><div class="wish-popup-meta">${safe(p.category)} ・ ${safe(p.status)}</div><div class="wish-popup-row"><span>◷ 所要時間</span><b>${safe(durationText)}</b></div><span class="wish-popup-track"><i style="width:${durationWidth}%"></i></span><div class="wish-popup-row wish-popup-cost"><span>交通費</span><b>${safe(costText)}</b></div></div>`);
     m.on("click",()=>selectPlace(p.id));markers[p.id]=m;
   });
 }
@@ -111,9 +115,10 @@ function selectPlace(id){
     memoText.trim()?`<div class="detail-note memo-detail"><b>メモ</b><span>${safe(memoText).replace(/&lt;br&gt;/g,"<br>")}</span></div>`:""
   ].filter(Boolean).join("");
   $("selectedPlace").classList.remove("empty-selected");
-  $("selectedPlace").innerHTML=`<span class="selected-pin">⌖</span><div class="selected-content"><strong>${safe(p.name)}</strong><div class="detail-line">${safe(p.address||p.category)} ・ ${safe(p.status)}${p.cost?` ・ 交通費 ¥${Number(p.cost).toLocaleString()}`:""}</div>${durationVisual(p.duration)}${extraLines}</div><div class="selected-actions">${p.url?`<button class="mini-btn" id="openMapLink">地図アプリ</button>`:""}<button class="mini-btn" id="editSelected">編集</button></div>`;
+  $("selectedPlace").innerHTML=`<span class="selected-pin">⌖</span><div class="selected-content"><strong>${safe(p.name)}</strong><div class="detail-line">${safe(p.address||p.category)} ・ ${safe(p.status)}${p.cost?` ・ 交通費 ¥${Number(p.cost).toLocaleString()}`:""}</div>${durationVisual(p.duration)}${extraLines}</div><div class="selected-actions">${p.url?`<button class="mini-btn" id="openMapLink">地図アプリ</button>`:""}${p.officialUrl?`<button class="mini-btn" id="openOfficialLink">公式サイト</button>`:""}<button class="mini-btn" id="editSelected">編集</button></div>`;
   $("placeStrip").querySelectorAll(".place-chip").forEach(b=>b.classList.toggle("active",b.dataset.id===id));
   if(p.url)$("openMapLink")?.addEventListener("click",()=>window.open(p.url,"_blank","noopener"));
+  if(p.officialUrl)$("openOfficialLink")?.addEventListener("click",()=>window.open(p.officialUrl,"_blank","noopener"));
   $("editSelected")?.addEventListener("click",()=>openForm(p));
   if(p.lat!==""&&p.lng!=="")map.flyTo([Number(p.lat),Number(p.lng)],14,{duration:.5});
 }
@@ -125,7 +130,7 @@ function renderList(){
 function openForm(p=null,coords=null){
   editingId=p?.id||null;pendingCoords=coords||null;
   $("formHeading").textContent=p?"場所を編集":"行きたい場所を追加";
-  ["name","address","url","lat","lng","duration","cost","routeNote","memo"].forEach(k=>$(k).value=p?.[k]??"");
+  ["name","address","url","officialUrl","lat","lng","duration","cost","routeNote","memo"].forEach(k=>$(k).value=p?.[k]??"");
   $("category").value=p?.category||"観光";$("status").value=p?.status||"行きたい";
   if(coords){$("lat").value=coords.lat.toFixed(6);$("lng").value=coords.lng.toFixed(6)}
   $("placeDialog").showModal();
@@ -148,7 +153,7 @@ $("placeForm").addEventListener("submit",e=>{
       $("lat").value=parsedCoords.lat;$("lng").value=parsedCoords.lng;
     }
   }
-  const p={id:editingId||crypto.randomUUID(),name:$("name").value.trim(),category:$("category").value,status:$("status").value,address:$("address").value.trim(),url:$("url").value.trim(),lat:$("lat").value.trim(),lng:$("lng").value.trim(),duration:$("duration").value,cost:$("cost").value,routeNote:$("routeNote").value.trim(),memo:$("memo").value.trim()};
+  const p={id:editingId||crypto.randomUUID(),name:$("name").value.trim(),category:$("category").value,status:$("status").value,address:$("address").value.trim(),url:$("url").value.trim(),officialUrl:$("officialUrl").value.trim(),lat:$("lat").value.trim(),lng:$("lng").value.trim(),duration:$("duration").value,cost:$("cost").value,routeNote:$("routeNote").value.trim(),memo:$("memo").value.trim()};
   if(p.lat!==""&&(!Number.isFinite(Number(p.lat))||Math.abs(Number(p.lat))>90)){alert("緯度は-90〜90で入力してください");return}
   if(p.lng!==""&&(!Number.isFinite(Number(p.lng))||Math.abs(Number(p.lng))>180)){alert("経度は-180〜180で入力してください");return}
   if(editingId)places=places.map(x=>x.id===editingId?p:x);else places.unshift(p);
