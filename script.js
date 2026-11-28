@@ -4,9 +4,21 @@ const $=id=>document.getElementById(id);
 function readPlaces(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch{return []}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(places));renderAll()}
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+if (typeof L === "undefined") {
+  document.getElementById("map").innerHTML =
+    '<div style="padding:24px;color:#52645b;font:14px sans-serif">地図ライブラリを読み込めませんでした。インターネット接続を確認し、ページを再読み込みしてください。</div>';
+  throw new Error("Leaflet library failed to load");
+}
 const map=L.map("map",{zoomControl:false}).setView([35.6812,139.7671],11);
 L.control.zoom({position:"bottomright"}).addTo(map);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  maxZoom:19,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+tileLayer.on("tileerror", () => {
+  document.getElementById("mapHint").textContent =
+    "地図画像を読み込めません。通信環境やコンテンツブロッカーを確認してください。";
+});
 function icon(visited=false){return L.divIcon({className:"",html:`<div class="custom-marker ${visited?"visited":""}"><span>✦</span></div>`,iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-28]})}
 function renderMarkers(){
   Object.values(markers).forEach(m=>map.removeLayer(m));markers={};
