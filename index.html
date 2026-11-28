@@ -1,41 +1,79 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>私のWebサイト</title>
-    <style>
-        body {
-            font-family: sans-serif;
-            text-align: center;
-            background: #f0f4f8;
-            padding: 50px 20px;
-        }
-
-        h1 {
-            color: #2563eb;
-        }
-
-        p {
-            color: #333;
-        }
-
-        button {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="学んだことを整理して蓄積する、自分用の学習ノート。">
+  <title>MY STUDY — 学びを蓄積する</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>ようこそ！</h1>
-    <p>私の最初のWebサイトです。</p>
-    <button onclick="alert('こんにちは！')">
-        クリックしてね
-    </button>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">S</span><span>MY STUDY</span></a>
+    <span class="privacy-label"><span class="dot"></span>データはこのブラウザ内に保存</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">YOUR PERSONAL KNOWLEDGE BASE</p>
+      <h1>学びを、<span>自分の知識</span>に。</h1>
+      <p class="hero-copy">気づいたこと、覚えたいこと、あとで見返したいこと。<br>小さなメモから、自分だけの学習ノートを育てていこう。</p>
+      <div class="stats">
+        <div><strong id="totalCount">0</strong><span>登録したノート</span></div>
+        <div><strong id="categoryCount">0</strong><span>学習カテゴリー</span></div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <aside class="sidebar">
+        <p class="section-label">カテゴリー</p>
+        <button class="filter active" data-filter="すべて"><span>✦</span> すべて <b id="allBadge">0</b></button>
+        <button class="filter" data-filter="プログラミング"><span>⌘</span> プログラミング</button>
+        <button class="filter" data-filter="IT基礎"><span>▦</span> IT基礎</button>
+        <button class="filter" data-filter="英語"><span>文</span> 英語</button>
+        <button class="filter" data-filter="その他"><span>＋</span> その他</button>
+        <div class="side-note">
+          <strong>学習のコツ</strong>
+          <p>学んだことを自分の言葉で短くまとめると、あとから思い出しやすくなります。</p>
+        </div>
+      </aside>
+
+      <section class="content">
+        <div class="content-head">
+          <div><p class="section-label">MY KNOWLEDGE</p><h2>学習ノート</h2></div>
+          <button class="primary-btn" id="newNoteBtn">＋ ノートを追加</button>
+        </div>
+        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="タイトル・内容・タグで検索"></label>
+        <div id="notes" class="notes-grid"></div>
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">✎</div>
+          <h3>最初のノートを作ってみましょう</h3>
+          <p>覚えておきたいことを1つ登録すると、ここに表示されます。</p>
+          <button class="secondary-btn" id="emptyAddBtn">ノートを作成する</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="backup-bar">
+      <div><strong>ノートのバックアップ</strong><p>JSONファイルとして書き出し・読み込みができます。</p></div>
+      <div class="backup-actions">
+        <button class="secondary-btn" id="exportBtn">書き出す</button>
+        <label class="secondary-btn upload-btn">読み込む<input type="file" id="importInput" accept="application/json"></label>
+      </div>
+    </section>
+    <footer>MY STUDY <span>·</span> 学びを少しずつ積み重ねよう</footer>
+  </main>
+
+  <dialog id="noteDialog">
+    <form id="noteForm" method="dialog">
+      <div class="dialog-head"><div><p class="section-label">NEW KNOWLEDGE</p><h2 id="dialogTitle">ノートを追加</h2></div><button type="button" class="close-btn" id="closeDialog" aria-label="閉じる">×</button></div>
+      <label>タイトル<input id="titleInput" required maxlength="80" placeholder="例：HTMLとは？"></label>
+      <label>カテゴリー<select id="categoryInput"><option>プログラミング</option><option>IT基礎</option><option>英語</option><option>その他</option></select></label>
+      <label>学んだこと<textarea id="bodyInput" rows="6" required maxlength="3000" placeholder="自分の言葉でまとめてみましょう。"></textarea></label>
+      <label>タグ（任意・カンマ区切り）<input id="tagsInput" maxlength="100" placeholder="例：HTML, Web, 基本"></label>
+      <div class="form-actions"><button type="button" class="secondary-btn" id="cancelBtn">キャンセル</button><button class="primary-btn" type="submit">保存する</button></div>
+    </form>
+  </dialog>
+  <script src="script.js"></script>
 </body>
 </html>
