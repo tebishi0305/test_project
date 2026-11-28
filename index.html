@@ -2,78 +2,85 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="学んだことを整理して蓄積する、自分用の学習ノート。">
-  <title>MY STUDY — 学びを蓄積する</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>WISH MAP — 行きたい場所を地図にストック</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">S</span><span>MY STUDY</span></a>
-    <span class="privacy-label"><span class="dot"></span>データはこのブラウザ内に保存</span>
+    <a class="brand" href="#"><span class="brand-icon">W</span><span>WISH MAP</span></a>
+    <div class="top-actions">
+      <button id="listBtn" class="quiet-btn" type="button">一覧 <span id="placeCount">0</span></button>
+      <button id="addBtn" class="add-btn" type="button">＋ 場所を追加</button>
+    </div>
   </header>
 
-  <main class="shell">
-    <section class="hero">
-      <p class="eyebrow">YOUR PERSONAL KNOWLEDGE BASE</p>
-      <h1>学びを、<span>自分の知識</span>に。</h1>
-      <p class="hero-copy">気づいたこと、覚えたいこと、あとで見返したいこと。<br>小さなメモから、自分だけの学習ノートを育てていこう。</p>
-      <div class="stats">
-        <div><strong id="totalCount">0</strong><span>登録したノート</span></div>
-        <div><strong id="categoryCount">0</strong><span>学習カテゴリー</span></div>
+  <main>
+    <section class="map-wrap" aria-label="行きたい場所の地図">
+      <div id="map"></div>
+      <div class="map-caption"><span class="live-dot"></span> 行きたい場所を地図にストック</div>
+      <div class="map-tools">
+        <button id="allPinsBtn" title="すべてのピンを表示">⌖</button>
+        <button id="locateBtn" title="現在地を表示">◎</button>
       </div>
+      <div class="map-hint" id="mapHint">地図をタップして場所を追加することもできます</div>
     </section>
 
-    <section class="workspace">
-      <aside class="sidebar">
-        <p class="section-label">カテゴリー</p>
-        <button class="filter active" data-filter="すべて"><span>✦</span> すべて <b id="allBadge">0</b></button>
-        <button class="filter" data-filter="プログラミング"><span>⌘</span> プログラミング</button>
-        <button class="filter" data-filter="IT基礎"><span>▦</span> IT基礎</button>
-        <button class="filter" data-filter="英語"><span>文</span> 英語</button>
-        <button class="filter" data-filter="その他"><span>＋</span> その他</button>
-        <div class="side-note">
-          <strong>学習のコツ</strong>
-          <p>学んだことを自分の言葉で短くまとめると、あとから思い出しやすくなります。</p>
+    <section class="bottom-panel" id="bottomPanel">
+      <div class="panel-handle"></div>
+      <div class="panel-head">
+        <div><p class="eyebrow">YOUR WISH LIST</p><h1>行きたい場所</h1></div>
+        <div class="panel-controls">
+          <select id="categoryFilter" aria-label="カテゴリーで絞り込む">
+            <option value="すべて">すべて</option><option>観光</option><option>カフェ・食事</option><option>買い物</option><option>自然</option><option>その他</option>
+          </select>
+          <button id="panelAddBtn" class="round-add" aria-label="場所を追加">＋</button>
         </div>
-      </aside>
-
-      <section class="content">
-        <div class="content-head">
-          <div><p class="section-label">MY KNOWLEDGE</p><h2>学習ノート</h2></div>
-          <button class="primary-btn" id="newNoteBtn">＋ ノートを追加</button>
-        </div>
-        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="タイトル・内容・タグで検索"></label>
-        <div id="notes" class="notes-grid"></div>
-        <div id="emptyState" class="empty-state">
-          <div class="empty-icon">✎</div>
-          <h3>最初のノートを作ってみましょう</h3>
-          <p>覚えておきたいことを1つ登録すると、ここに表示されます。</p>
-          <button class="secondary-btn" id="emptyAddBtn">ノートを作成する</button>
-        </div>
-      </section>
-    </section>
-
-    <section class="backup-bar">
-      <div><strong>ノートのバックアップ</strong><p>JSONファイルとして書き出し・読み込みができます。</p></div>
-      <div class="backup-actions">
-        <button class="secondary-btn" id="exportBtn">書き出す</button>
-        <label class="secondary-btn upload-btn">読み込む<input type="file" id="importInput" accept="application/json"></label>
       </div>
+      <div id="selectedPlace" class="selected-place empty-selected">
+        <span class="selected-pin">⌖</span><span>地図のピンを選ぶと、ここに詳細が表示されます。</span>
+      </div>
+      <div class="place-strip" id="placeStrip"></div>
     </section>
-    <footer>MY STUDY <span>·</span> 学びを少しずつ積み重ねよう</footer>
   </main>
 
-  <dialog id="noteDialog">
-    <form id="noteForm" method="dialog">
-      <div class="dialog-head"><div><p class="section-label">NEW KNOWLEDGE</p><h2 id="dialogTitle">ノートを追加</h2></div><button type="button" class="close-btn" id="closeDialog" aria-label="閉じる">×</button></div>
-      <label>タイトル<input id="titleInput" required maxlength="80" placeholder="例：HTMLとは？"></label>
-      <label>カテゴリー<select id="categoryInput"><option>プログラミング</option><option>IT基礎</option><option>英語</option><option>その他</option></select></label>
-      <label>学んだこと<textarea id="bodyInput" rows="6" required maxlength="3000" placeholder="自分の言葉でまとめてみましょう。"></textarea></label>
-      <label>タグ（任意・カンマ区切り）<input id="tagsInput" maxlength="100" placeholder="例：HTML, Web, 基本"></label>
-      <div class="form-actions"><button type="button" class="secondary-btn" id="cancelBtn">キャンセル</button><button class="primary-btn" type="submit">保存する</button></div>
+  <dialog id="placeDialog">
+    <form id="placeForm">
+      <div class="dialog-head">
+        <div><p class="eyebrow">SAVE A PLACE</p><h2 id="formHeading">行きたい場所を追加</h2></div>
+        <button type="button" id="closeDialog" class="close-btn">×</button>
+      </div>
+      <label>場所の名前<input id="name" required maxlength="100" placeholder="例：気になるカフェ"></label>
+      <div class="two-col">
+        <label>カテゴリー<select id="category"><option>観光</option><option>カフェ・食事</option><option>買い物</option><option>自然</option><option>その他</option></select></label>
+        <label>ステータス<select id="status"><option>行きたい</option><option>検討中</option><option>訪問済み</option></select></label>
+      </div>
+      <label>住所・エリア<input id="address" maxlength="180" placeholder="例：東京都台東区"></label>
+      <label>GoogleマップなどのURL<input id="url" type="url" placeholder="https://maps.app.goo.gl/..."></label>
+      <div class="coord-row">
+        <label>緯度<input id="lat" inputmode="decimal" placeholder="地図をタップして指定"></label>
+        <label>経度<input id="lng" inputmode="decimal" placeholder="地図をタップして指定"></label>
+      </div>
+      <p class="form-tip">緯度・経度は地図をタップすると自動入力されます。位置が分からない場合は空欄でも保存できます。</p>
+      <div class="two-col">
+        <label>所要時間（分）<input id="duration" type="number" min="0" placeholder="例：45"></label>
+        <label>交通費（円）<input id="cost" type="number" min="0" placeholder="例：680"></label>
+      </div>
+      <label>移動メモ<input id="routeNote" maxlength="160" placeholder="例：○○駅から電車で乗り換え1回"></label>
+      <label>メモ<textarea id="memo" rows="3" maxlength="1200" placeholder="行きたい理由、営業時間、気になることなど"></textarea></label>
+      <div class="form-actions"><button type="button" id="cancelBtn" class="secondary-btn">キャンセル</button><button type="submit" class="primary-btn">保存する</button></div>
     </form>
   </dialog>
+
+  <dialog id="listDialog">
+    <div class="dialog-head list-dialog-head"><div><p class="eyebrow">ALL SAVED PLACES</p><h2>登録した場所</h2></div><button id="closeList" class="close-btn">×</button></div>
+    <input id="search" class="search-input" placeholder="場所の名前・住所で検索">
+    <div id="allPlaces" class="all-places"></div>
+    <div class="backup-row"><button id="exportBtn" class="secondary-btn">データを書き出す</button><label class="secondary-btn import-label">バックアップを読み込む<input type="file" id="importFile" accept="application/json"></label></div>
+  </dialog>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
