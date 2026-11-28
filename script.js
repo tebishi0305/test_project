@@ -99,14 +99,16 @@ function durationVisual(value){
   const mins=Number(value);
   if(value===""||!Number.isFinite(mins)||mins<0)
     return `<div class="duration-visual is-empty"><span class="duration-clock">◷</span><span>所要時間 未登録</span></div>`;
-  const width=Math.max(4,Math.min(100,(mins/240)*100));
-  return `<div class="duration-visual"><span class="duration-clock">◷</span><div class="duration-info"><strong>${safe(formatDuration(value))}</strong><span class="duration-track"><i style="width:${width}%"></i></span><small>目安：4時間を最大幅として表示</small></div></div>`;
+  const width=Math.max(5,Math.min(100,(mins/240)*100));
+  return `<div class="duration-visual"><span class="duration-clock">◷</span><div class="duration-info"><div class="duration-heading"><strong>所要時間</strong><b>${safe(formatDuration(value))}</b></div><span class="duration-track"><i style="width:${width}%"></i></span></div></div>`;
 }
 function selectPlace(id){
   const p=places.find(x=>x.id===id);if(!p)return;selectedId=id;
+  const memoText=String(p.memo??"").replace(/\\r\\n|\\r|\\n/g,"<br>").replace(/\\\\n/g,"<br>");
+  const routeText=String(p.routeNote??"");
   const extraLines=[
-    p.routeNote?`<div class="detail-note"><b>移動メモ</b>${safe(p.routeNote)}</div>`:"",
-    p.memo?`<div class="detail-note"><b>メモ</b>${safe(p.memo).replace(/\\n/g,"<br>")}</div>`:""
+    routeText.trim()?`<div class="detail-note"><b>移動メモ</b><span>${safe(routeText)}</span></div>`:"",
+    memoText.trim()?`<div class="detail-note memo-detail"><b>メモ</b><span>${safe(memoText).replace(/&lt;br&gt;/g,"<br>")}</span></div>`:""
   ].filter(Boolean).join("");
   $("selectedPlace").classList.remove("empty-selected");
   $("selectedPlace").innerHTML=`<span class="selected-pin">⌖</span><div class="selected-content"><strong>${safe(p.name)}</strong><div class="detail-line">${safe(p.address||p.category)} ・ ${safe(p.status)}${p.cost?` ・ 交通費 ¥${Number(p.cost).toLocaleString()}`:""}</div>${durationVisual(p.duration)}${extraLines}</div><div class="selected-actions">${p.url?`<button class="mini-btn" id="openMapLink">地図アプリ</button>`:""}<button class="mini-btn" id="editSelected">編集</button></div>`;
@@ -118,7 +120,7 @@ function selectPlace(id){
 function renderList(){
   const q=$("search").value.toLowerCase();
   const arr=places.filter(p=>[p.name,p.address,p.memo,p.routeNote].join(" ").toLowerCase().includes(q));
-  $("allPlaces").innerHTML=arr.length?arr.map(p=>`<div class="place-row" data-id="${safe(p.id)}"><span class="row-pin">⌖</span><div class="place-row-content"><strong>${safe(p.name)}</strong><small>${safe(p.category)} ・ ${safe(p.address||"住所未登録")} ・ ${safe(p.status)}</small>${p.memo?`<small class="row-memo">${safe(p.memo)}</small>`:""}${p.duration!==""&&p.duration!=null?`<small class="row-duration">◷ ${safe(formatDuration(p.duration))}</small>`:""}</div></div>`).join(""):'<p class="form-tip">該当する場所がありません。</p>';
+  $("allPlaces").innerHTML=arr.length?arr.map(p=>`<div class="place-row" data-id="${safe(p.id)}"><span class="row-pin">⌖</span><div class="place-row-content"><strong>${safe(p.name)}</strong><small>${safe(p.category)} ・ ${safe(p.address||"住所未登録")} ・ ${safe(p.status)}</small>${p.memo?`<small class="row-memo">メモ：${safe(p.memo)}</small>`:""}${p.duration!==""&&p.duration!=null?`<small class="row-duration">◷ 所要時間 ${safe(formatDuration(p.duration))}</small>`:""}</div></div>`).join(""):'<p class="form-tip">該当する場所がありません。</p>';
 }
 function openForm(p=null,coords=null){
   editingId=p?.id||null;pendingCoords=coords||null;
