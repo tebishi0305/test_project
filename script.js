@@ -81,8 +81,12 @@ function renderMarkers(){
     const durationText=p.duration!==""&&p.duration!=null&&Number.isFinite(mins)&&mins>=0?formatDuration(p.duration):"未登録";
     const durationWidth=p.duration!==""&&p.duration!=null&&Number.isFinite(mins)&&mins>=0?Math.max(5,Math.min(100,(mins/240)*100)):0;
     const costText=p.cost!==""&&p.cost!=null&&Number.isFinite(Number(p.cost))?`¥${Number(p.cost).toLocaleString()}`:"未登録";
-    m.bindPopup(`<div class="wish-popup"><strong class="wish-popup-title">${safe(p.name)}</strong><div class="wish-popup-meta">${safe(p.category)} ・ ${safe(p.status)}</div><div class="wish-popup-row"><span>◷ 所要時間</span><b>${safe(durationText)}</b></div><span class="wish-popup-track"><i style="width:${durationWidth}%"></i></span><div class="wish-popup-row wish-popup-cost"><span>交通費</span><b>${safe(costText)}</b></div></div>`);
-    m.on("click",()=>selectPlace(p.id));markers[p.id]=m;
+    m.bindPopup(`<div class="wish-popup"><strong class="wish-popup-title">${safe(p.name)}</strong><div class="wish-popup-meta">${safe(p.category)} ・ ${safe(p.status)}</div><div class="wish-popup-row"><span>◷ 所要時間</span><b>${safe(durationText)}</b></div><span class="wish-popup-track"><i style="width:${durationWidth}%"></i></span><div class="wish-popup-row wish-popup-cost"><span>交通費</span><b>${safe(costText)}</b></div></div>`,{
+      autoClose:false,
+      closeOnClick:false,
+      autoPan:false
+    });
+    m.on("click",()=>selectPlace(p.id,false));markers[p.id]=m;
   });
 }
 function renderStrip(){
@@ -106,7 +110,7 @@ function durationVisual(value){
   const width=Math.max(5,Math.min(100,(mins/240)*100));
   return `<div class="duration-visual"><span class="duration-clock">◷</span><div class="duration-info"><div class="duration-heading"><strong>所要時間</strong><b>${safe(formatDuration(value))}</b></div><span class="duration-track"><i style="width:${width}%"></i></span></div></div>`;
 }
-function selectPlace(id){
+function selectPlace(id,moveMap=true){
   const p=places.find(x=>x.id===id);if(!p)return;selectedId=id;
   const memoText=String(p.memo??"").replace(/\\r\\n|\\r|\\n/g,"<br>").replace(/\\\\n/g,"<br>");
   const routeText=String(p.routeNote??"");
@@ -120,7 +124,7 @@ function selectPlace(id){
   if(p.url)$("openMapLink")?.addEventListener("click",()=>window.open(p.url,"_blank","noopener"));
   if(p.officialUrl)$("openOfficialLink")?.addEventListener("click",()=>window.open(p.officialUrl,"_blank","noopener"));
   $("editSelected")?.addEventListener("click",()=>openForm(p));
-  if(p.lat!==""&&p.lng!=="")map.flyTo([Number(p.lat),Number(p.lng)],14,{duration:.5});
+  if(moveMap&&p.lat!==""&&p.lng!=="")map.flyTo([Number(p.lat),Number(p.lng)],14,{duration:.5});
 }
 function renderList(){
   const q=$("search").value.toLowerCase();
